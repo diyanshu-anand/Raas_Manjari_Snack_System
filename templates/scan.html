@@ -1,0 +1,33 @@
+<h2>SNACK DISTRIBUTION - RASS MANJARI</h2>
+
+<input id="token" placeholder="Enter Token">
+<button onclick="send()">Submit</button>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const qr = params.get("qr");
+
+
+
+if(!qr){
+    alert("Invalid QR");
+}else{
+    alert("QR detected: " + qr);
+}
+
+function send(){
+    fetch("/scan",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            qr: qr,
+            token: token.value
+        })
+    })
+    .then(r=>r.json())
+    .then(d=>{
+        alert(d.status);
+        token.value="";
+    });
+}
+</script>

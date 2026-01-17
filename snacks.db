@@ -1,0 +1,18 @@
+users(
+    id INTEGER PK,
+    name TEXT,
+    qr_code TEXT UNIQUE,
+    flagged INTEGER DEFAULT 0
+)
+
+tokens(
+    token_code TEXT PK,
+    used INTEGER DEFAULT 0
+)
+
+logs(
+    id INTEGER PK,
+    qr_code TEXT,
+    token_code TEXT
+    time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)
