@@ -1,6 +1,110 @@
-<h2>RAAS MANJARI Dashboard</h2>
-<h3>Snacks Given: {{used}}</h3>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raas Manjari – Dashboard</title>
 
-<h3 style="color:red">Flagged: {{flagged}}</h3>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+}
 
-<a href="/export"> Download CSV</a>
+h2 {
+    margin-bottom: 10px;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    display: inline-block;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+button {
+    padding: 10px 18px;
+    font-size: 15px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    background: #222;
+    color: white;
+}
+
+table {
+    width: 95%;
+    max-width: 800px;
+    margin: auto;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background: #222;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f9f9f9;
+}
+</style>
+</head>
+
+<body>
+
+<h2>RAAS MANJARI – SNACK DASHBOARD</h2>
+
+<div class="card">
+    <div id="count">Total Snacks Given: 0</div>
+    <br>
+    <a href="/export"><button>Download CSV</button></a>
+</div>
+
+<table>
+<thead>
+<tr>
+    <th>Name</th>
+    <th>Time</th>
+</tr>
+</thead>
+<tbody id="data"></tbody>
+</table>
+
+<script>
+function loadData() {
+    fetch("/dashboard-data")
+        .then(r => r.json())
+        .then(rows => {
+            const tbody = document.getElementById("data");
+            tbody.innerHTML = "";
+
+            rows.forEach(r => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${r.name}</td><td>${r.time}</td>`;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById("count").innerText =
+                "Total Snacks Given: " + rows.length;
+        });
+}
+
+setInterval(loadData, 2000);
+loadData();
+</script>
+
+</body>
+</html>

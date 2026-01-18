@@ -1,33 +1,178 @@
-<h2>SNACK DISTRIBUTION - RASS MANJARI</h2>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raas Manjari – Snack Distribution</title>
 
-<input id="token" placeholder="Enter Token">
-<button onclick="send()">Submit</button>
-
-<script>
-const params = new URLSearchParams(window.location.search);
-const qr = params.get("qr");
-
-
-
-if(!qr){
-    alert("Invalid QR");
-}else{
-    alert("QR detected: " + qr);
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #f8f8f8, #ececec);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
 }
 
-function send(){
-    fetch("/scan",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({
-            qr: qr,
-            token: token.value
-        })
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    width: 92%;
+    max-width: 380px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    text-align: center;
+}
+
+/* ---------- HEADER ---------- */
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.logo-left img,
+.logo-right img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.heading-text {
+    flex: 1;
+    text-align: center;
+}
+
+.heading-text h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.heading-text p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: #555;
+}
+
+/* ---------- INPUT ---------- */
+input {
+    width: 100%;
+    padding: 14px;
+    font-size: 17px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* ---------- BUTTON ---------- */
+button {
+    margin-top: 15px;
+    width: 100%;
+    padding: 14px;
+    font-size: 17px;
+    border: none;
+    border-radius: 8px;
+    background: #222;
+    color: white;
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* ---------- MESSAGE ---------- */
+#msg {
+    margin-top: 18px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.success { color: #1e8e3e; }
+.error { color: #d93025; }
+
+/* ---------- MOBILE ---------- */
+@media (max-width: 400px) {
+    .heading {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="heading">
+        <div class="logo-left">
+            <img src="../static/img/Logo_Main.png" alt="Raas Manjari Logo">
+        </div>
+
+        <div class="heading-text">
+            <h2>RAAS MANJARI</h2>
+            <p>Snack Distribution</p>
+        </div>
+
+        <div class="logo-right">
+            <img src="../static/img/Sangeetalaya_logo.png" alt="Sangeetalaya Logo">
+        </div>
+    </div>
+
+    <input id="name" placeholder="Enter your name">
+    <button onclick="send()">Submit</button>
+
+    <div id="msg"></div>
+</div>
+
+<script>
+let busy = false;
+
+function send() {
+    if (busy) return;
+    busy = true;
+
+    const nameInput = document.getElementById("name");
+    const msg = document.getElementById("msg");
+    const name = nameInput.value.trim();
+
+    msg.innerHTML = "";
+    msg.className = "";
+
+    if (name === "") {
+        msg.innerHTML = "Please enter your name";
+        msg.className = "error";
+        busy = false;
+        return;
+    }
+
+    fetch("/submit", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ name })
     })
-    .then(r=>r.json())
-    .then(d=>{
-        alert(d.status);
-        token.value="";
+    .then(r => r.json())
+    .then(d => {
+        msg.innerHTML = d.message;
+        msg.className = d.status === "SUCCESS" ? "success" : "error";
+        if (d.status === "SUCCESS") nameInput.value = "";
+    })
+    .catch(() => {
+        msg.innerHTML = "Server error. Try again.";
+        msg.className = "error";
+    })
+    .finally(() => {
+        setTimeout(() => busy = false, 800);
     });
 }
 </script>
+
+</body>
+</html>
